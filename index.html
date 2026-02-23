@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RECKLESS | MASTER SECURE</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+    *{margin:0;padding:0;box-sizing:border-box;font-family:'Orbitron',sans-serif;}
+    body{ background:#050505; color:white; overflow-x:hidden; cursor: none !important; }
+    #cursor { position: fixed; width: 15px; height: 15px; background: red; border-radius: 50%; pointer-events: none; mix-blend-mode: screen; filter: blur(4px); z-index: 100000; left: 0; top: 0; transform: translate(-50%, -50%); box-shadow: 0 0 10px red; }
+    .scan{ position:fixed; width:100%; height:100%; background:repeating-linear-gradient(to bottom, rgba(255,0,0,0.05) 0px, rgba(255,0,0,0.05) 1px, transparent 1px, transparent 4px); pointer-events:none; z-index:999; animation:scanMove 8s linear infinite; }
+    @keyframes scanMove{ 0%{transform:translateY(0);} 100%{transform:translateY(100px);} }
+    .whitelist{ min-height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding: 20px;}
+    .step{ width:250px; padding:30px; border:1px solid #300000; background:rgba(20,0,0,0.4); text-align:center; transition:0.4s; cursor: pointer; display: inline-block; margin: 10px;}
+    .step:hover{ border-color:red; box-shadow:0 0 20px red; }
+    .locked{ opacity:0.3; pointer-events:none; }
+    .form{ margin-top:40px; display:none; }
+    .form input{ width:100%; max-width:400px; padding:12px; margin:10px auto; background:black; border:1px solid #300000; color:red; text-align:center; outline:none; font-size: 1rem; display: block;}
+    .submit{ padding:12px 60px; background:red; border:none; color:black; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.3s;}
+    .submit:disabled { background: #500; cursor: not-allowed; }
+    .status{ margin-top:25px; color:red; font-size: 1.1rem; font-weight: bold; min-height: 30px;}
+    .success{ color:#00ff88 !important; text-shadow: 0 0 10px #00ff88; }
+</style>
+</head>
+<body>
+
+<div class="scan"></div>
+<div id="cursor"></div>
+
+<section class="whitelist">
+    <h1 style="font-size: clamp(3rem, 10vw, 5rem); color: #8b0000; margin-bottom: 10px;">RECKLESS</h1>
+    <h2 style="color:red; letter-spacing: 5px; margin-bottom: 40px;">PROVE YOURSELF</h2>
+    
+    <div class="steps">
+        <div class="step" onclick="complete('f')" id="f">FOLLOW</div>
+        <div class="step locked" onclick="complete('l')" id="l">LIKE</div>
+        <div class="step locked" onclick="complete('r')" id="r">RETWEET</div>
+    </div>
+
+    <div class="form" id="form">
+        <input type="text" placeholder="X @Username" id="username" oninput="showWallet()">
+        <input type="text" placeholder="Wallet Address" id="wallet" style="display:none;">
+        <button class="submit" id="submitBtn" style="display:none;" onclick="submitData()">SUBMIT</button>
+        <div id="status" class="status"></div>
+    </div>
+</section>
+
+<script>
+// Mouse Follower
+const cursor = document.getElementById("cursor");
+document.addEventListener("mousemove", (e) => { cursor.style.left = e.clientX + "px"; cursor.style.top = e.clientY + "px"; });
+
+// Logic for steps
+let steps = {f:false, l:false, r:false};
+function complete(step) {
+    window.open("https://x.com/", "_blank");
+    if(step === 'f') { steps.f = true; document.getElementById("l").classList.remove("locked"); }
+    if(step === 'l') { steps.l = true; document.getElementById("r").classList.remove("locked"); }
+    if(step === 'r') { steps.r = true; }
+    if(steps.f && steps.l && steps.r) document.getElementById("form").style.display = "block";
+}
+
+function showWallet() {
+    const u = document.getElementById("username").value;
+    if(u.startsWith("@") && u.length >= 4) {
+        document.getElementById("wallet").style.display = "block";
+        document.getElementById("submitBtn").style.display = "inline-block";
+    }
+}
+
+// الرابط الخاص بك مدمج هنا
+const scriptURL = 'https://script.google.com/macros/s/AKfycbzsnZRmXzSH5WQekLGKd33ZJOgk7bQS0AhaIgzpz9HW0VE5w0zpGZBRspbUzO1WKvY3/exec';
+
+function submitData() {
+    const u = document.getElementById("username").value.trim();
+    const w = document.getElementById("wallet").value.trim();
+    const statusDiv = document.getElementById("status");
+    const btn = document.getElementById("submitBtn");
+
+    if (w.length < 10) {
+        statusDiv.innerHTML = "X ERROR: INVALID WALLET ADDRESS!";
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerText = "VERIFYING...";
+    statusDiv.innerHTML = "CONTACTING ENCRYPTED DATABASE...";
+    statusDiv.style.color = "red";
+
+    const callbackName = 'cb_' + Date.now();
+    window[callbackName] = function(data) {
+        if(data.status === "USER_EXISTS") {
+            statusDiv.innerHTML = "X ERROR: YOU ALREADY REGISTERED WITH THIS USERNAME!";
+            btn.disabled = false; btn.innerText = "SUBMIT";
+        } else if(data.status === "WALLET_EXISTS") {
+            statusDiv.innerHTML = "X ERROR: THIS WALLET IS ALREADY REGISTERED!";
+            btn.disabled = false; btn.innerText = "SUBMIT";
+        } else if(data.status === "SUCCESS") {
+            statusDiv.className = "status success";
+            statusDiv.innerHTML = "✓ ACCESS GRANTED! DATA SECURED.";
+            btn.innerText = "DONE";
+            document.getElementById("username").disabled = true;
+            document.getElementById("wallet").disabled = true;
+        } else {
+            statusDiv.innerHTML = "X ERROR: SYSTEM BUSY. TRY AGAIN.";
+            btn.disabled = false; btn.innerText = "SUBMIT";
+        }
+        delete window[callbackName];
+    };
+
+    const script = document.createElement('script');
+    script.src = `${scriptURL}?username=${encodeURIComponent(u)}&wallet=${encodeURIComponent(w)}&callback=${callbackName}`;
+    document.body.appendChild(script);
+}
+</script>
+</body>
+</html>
